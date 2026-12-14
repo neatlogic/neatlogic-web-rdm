@@ -1,0 +1,5 @@
+{
+  "rdm": {
+    "statusscopeconflict": "This scope conflicts with existing transitions. Remove the conflicting transitions first."
+  }
+}
