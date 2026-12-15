@@ -5,7 +5,7 @@
       <div class="text-grey mt-md">{{ $t('term.rdm.saveprojectastemplate') }}</div>
       <Divider></Divider>
     </div>
-    <div v-if="!projectData.isClose && (projectData.isOwner || projectData.isLeader)">
+    <div v-if="!projectData.isClose && (projectData.isOwner || projectData.isLeader || $AuthUtils.hasRole('PROJECT_MANAGE'))">
       <Button type="warning" @click="closeProject">{{ $t('term.rdm.endproject') }}</Button>
       <div class="text-grey mt-md">{{ $t('term.rdm.closeprojectdesc') }}</div>
       <Divider></Divider>

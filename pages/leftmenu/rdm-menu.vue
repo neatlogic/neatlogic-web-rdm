@@ -24,7 +24,7 @@
             >
               <span class="project-name overflow">{{ project.name }}</span>
               <div
-                v-if="project.isOwner || project.isLeader"
+                v-if="project.isOwner || project.isLeader || $AuthUtils.hasRole('PROJECT_MANAGE')"
                 class="text-grey cursor tsfont-setting rdm-menu-setting-icon"
                 @click.stop="goTo('/project-edit/' + project.id)"
               ></div>
