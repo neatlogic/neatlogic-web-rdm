@@ -1,7 +1,7 @@
 <!--仪表板详情 -->
 <template>
   <div>
-    <TsContain border="border" :hasContentPadding="false">
+    <TsContain :pageState="nlPageView" border="border" :hasContentPadding="false">
       <template v-slot:navigation>
         <span v-if="$hasBack()" class="tsfont-left text-action" @click="$back()">{{ $getFromPage() }}</span>
       </template>
@@ -20,7 +20,7 @@
       <div slot="content" style="width: 100%; height: 100%; padding: 0px" class="canvas">
         <div ref="canvasContainer" class="bg-grey">
           <grid-layout
-            v-if="dashboard && dashboard.widgetList && dashboard.widgetList.length > 0"
+            v-if="isReady && !hasProjectLoadError && dashboard && dashboard.widgetList && dashboard.widgetList.length > 0"
             :layout="dashboard.widgetList"
             :col-num="12"
             :row-height="30"
@@ -67,6 +67,7 @@
 </template>
 
 <script>
+import {dashboardView, loadDashboard} from '@/views/pages/dashboard/widget/page-state/dashboard-view.js';
 import VueGridLayout from 'vue-grid-layout';
 import screenfull from '@/resources/assets/js/screenfull.js';
 import { WIDGETS } from '@/views/pages/dashboard/widget/widget-list.js';
@@ -98,13 +99,10 @@ export default {
     window.addEventListener('resize', this.resizeWindow);
   },
   methods: {
-    async init() {
-      if (this.id) {
-        this.$api.rdm.dashboard.getDashboardById(this.appId, this.id).then(res => {
-          if (res.Status == 'OK') {
-            this.dashboard = res.Return;
-          }
-        });
+    // 与基类的项目参数请求并行，双方就绪后才首次挂载图表。
+    init() {
+      if (this.id && this.appId && this.projectId) {
+        loadDashboard(this, () => this.$api.rdm.dashboard.getDashboardById(this.appId, this.id));
       }
     },
     getWidgetResizeStatusByUuid() {
@@ -154,6 +152,20 @@ export default {
     }
   },
   computed: {
+    // 项目和应用共同限定预设参数的作用域。
+    nlPageOwner() {
+      return [this.projectId, this.appId, this.id].join('/');
+    },
+    // 缺失项目参数时禁止使用无范围的查询结果。
+    hasProjectLoadError() {
+      return this.projectLoadFailed || (this.isReady && !Array.isArray(this.appList));
+    },
+    nlPageView() {
+      if (this.hasProjectLoadError) {
+        return {mode: 'readonly', unavailable: true};
+      }
+      return dashboardView(this, this.isReady);
+    },
     presetData() {
       const presetData = {};
       presetData['projectId'] = this.projectId;

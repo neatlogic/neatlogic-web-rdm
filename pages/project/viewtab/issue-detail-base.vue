@@ -21,6 +21,7 @@ export default {
       appList: [],
       projectUserRangeList: [],
       isReady: false,
+      projectLoadFailed: false,
       isLoading: false,
       eventAuditComponent: null,
       eventAuditCapabilitySeq: 0
@@ -33,9 +34,15 @@ export default {
     this.appId = this.aId || Math.floor(this.$route.params['appId']);
     this.id = this.iId || Math.floor(this.$route.params['id']);
     await this.init();
-    await this.getProjectUserRangeList();
-    await this.getAppByProjectId();
-    this.isReady = true;
+    // 区分项目参数尚在加载与加载失败，保留原有的异常上报路径。
+    try {
+      await this.getProjectUserRangeList();
+      await this.getAppByProjectId();
+      this.isReady = true;
+    } catch (error) {
+      this.projectLoadFailed = true;
+      throw error;
+    }
   },
   beforeMount() {},
   mounted() {},
